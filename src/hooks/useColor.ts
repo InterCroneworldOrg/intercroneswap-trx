@@ -1,6 +1,6 @@
 import { useState, useLayoutEffect } from 'react';
 import { shade } from 'polished';
-import Vibrant from 'node-vibrant';
+import { Vibrant } from 'node-vibrant/browser';
 import { hex } from 'wcag-contrast';
 import { Token, ChainId } from '@intercroneswap/v2-sdk';
 import { useAllLists } from '../state/lists/hooks';
