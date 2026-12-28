@@ -64,3 +64,8 @@ declare module 'multihashes' {
   declare function decode(buff: Uint8Array): { code: number; name: string; length: number; digest: Uint8Array };
   declare function toB58String(hash: Uint8Array): string;
 }
+
+// TypeScript 4.9's legacy node resolution does not follow package subpath exports.
+declare module 'node-vibrant/browser' {
+  export { Vibrant } from 'node-vibrant/dist/esm/browser';
+}
