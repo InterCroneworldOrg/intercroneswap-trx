@@ -11,7 +11,7 @@ import { useActiveWeb3React } from '../../hooks';
 import { ThemeContext } from 'styled-components';
 import { TYPE } from '../../theme';
 
-interface PositionCardProps extends RouteComponentProps<{}> {
+interface PositionCardProps extends RouteComponentProps {
   token: Token;
   VLiquidityBalance: TokenAmount;
 }

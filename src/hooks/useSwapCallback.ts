@@ -57,22 +57,14 @@ function swapErrorMessage(error: any): string {
     error?.message ||
     'Unknown contract error';
 
-  if (
-    reason.includes('INSUFFICIENT_OUTPUT_AMOUNT') ||
-    reason.includes('EXCESSIVE_INPUT_AMOUNT')
-  ) {
+  if (reason.includes('INSUFFICIENT_OUTPUT_AMOUNT') || reason.includes('EXCESSIVE_INPUT_AMOUNT')) {
     return 'The current pool price no longer satisfies the selected slippage. Refresh the quote or increase the slippage tolerance.';
   }
 
   return `The swap simulation failed: ${reason}`;
 }
 
-function v1SwapCallParameters(
-  trade: Trade,
-  allowedSlippage: number,
-  recipient: string,
-  ttl: number,
-): SwapParameters {
+function v1SwapCallParameters(trade: Trade, allowedSlippage: number, recipient: string, ttl: number): SwapParameters {
   const slippage = new Percent(JSBI.BigInt(allowedSlippage), BIPS_BASE);
   const path = trade.route.path.map((token) => token.address);
   const deadline = (Math.floor(Date.now() / 1000) + ttl).toString();
@@ -216,254 +208,205 @@ export function useSwapCallback(
         if (!diagnosticsEnabled) {
           selectedCall = swapCalls[0];
         } else {
-        const diagnostics = {
-          version: getActiveSwapVersion(),
-          account,
-          router: routerContract.address,
-          tradeType: trade.tradeType,
-          inputSymbol: trade.inputAmount.currency.symbol,
-          outputSymbol: trade.outputAmount.currency.symbol,
-          inputRaw: trade.inputAmount.raw.toString(),
-          expectedOutputRaw: trade.outputAmount.raw.toString(),
-          route,
-          pairs: trade.route.pairs.map((pair) => pair.liquidityToken.address),
-          calls: swapCalls.map(({ parameters }) => ({
-            methodName: parameters.methodName,
-            args: diagnosticValue(parameters.args),
-            value: parameters.value,
-          })),
-        };
+          const diagnostics = {
+            version: getActiveSwapVersion(),
+            account,
+            router: routerContract.address,
+            tradeType: trade.tradeType,
+            inputSymbol: trade.inputAmount.currency.symbol,
+            outputSymbol: trade.outputAmount.currency.symbol,
+            inputRaw: trade.inputAmount.raw.toString(),
+            expectedOutputRaw: trade.outputAmount.raw.toString(),
+            route,
+            pairs: trade.route.pairs.map((pair) => pair.liquidityToken.address),
+            calls: swapCalls.map(({ parameters }) => ({
+              methodName: parameters.methodName,
+              args: diagnosticValue(parameters.args),
+              value: parameters.value,
+            })),
+          };
 
-        console.info('[ISwap swap diagnostics] Prepared trade', diagnostics);
+          console.info('[ISwap swap diagnostics] Prepared trade', diagnostics);
 
-        if (trade.inputAmount.currency instanceof Token) {
-          try {
-            const inputToken = getContract(
-              trade.inputAmount.currency.address,
-              ERC20_ABI,
-              library,
-              account,
-            );
-            const [walletBalance, routerAllowance] = await Promise.all([
-              inputToken.balanceOf(account),
-              inputToken.allowance(account, routerContract.address),
-            ]);
-            console.info('[ISwap swap diagnostics] Input token state', {
-              token: trade.inputAmount.currency.address,
-              requiredRaw: trade.inputAmount.raw.toString(),
-              walletBalanceRaw: walletBalance.toString(),
-              routerAllowanceRaw: routerAllowance.toString(),
-              balanceSufficient: walletBalance.gte(trade.inputAmount.raw.toString()),
-              allowanceSufficient: routerAllowance.gte(trade.inputAmount.raw.toString()),
-            });
-          } catch (tokenStateError) {
-            console.error(
-              '[ISwap swap diagnostics] Input token state failed',
-              errorDetails(tokenStateError),
-            );
+          if (trade.inputAmount.currency instanceof Token) {
+            try {
+              const inputToken = getContract(trade.inputAmount.currency.address, ERC20_ABI, library, account);
+              const [walletBalance, routerAllowance] = await Promise.all([
+                inputToken.balanceOf(account),
+                inputToken.allowance(account, routerContract.address),
+              ]);
+              console.info('[ISwap swap diagnostics] Input token state', {
+                token: trade.inputAmount.currency.address,
+                requiredRaw: trade.inputAmount.raw.toString(),
+                walletBalanceRaw: walletBalance.toString(),
+                routerAllowanceRaw: routerAllowance.toString(),
+                balanceSufficient: walletBalance.gte(trade.inputAmount.raw.toString()),
+                allowanceSufficient: routerAllowance.gte(trade.inputAmount.raw.toString()),
+              });
+            } catch (tokenStateError) {
+              console.error('[ISwap swap diagnostics] Input token state failed', errorDetails(tokenStateError));
+            }
           }
-        }
 
-        for (const pair of trade.route.pairs) {
-          const pairAddress = pair.liquidityToken.address;
-          try {
-            const pairContract = getContract(
-              pairAddress,
-              ISWAP_PAIR_ABI,
-              library,
-              account,
-            );
-            const [reserves, token0Address, token1Address] = await Promise.all([
-              pairContract.getReserves(),
-              pairContract.token0(),
-              pairContract.token1(),
-            ]);
-            const token0Contract = getContract(token0Address, ERC20_ABI, library, account);
-            const token1Contract = getContract(token1Address, ERC20_ABI, library, account);
-            const [token0Balance, token1Balance] = await Promise.all([
-              token0Contract.balanceOf(pairAddress),
-              token1Contract.balanceOf(pairAddress),
-            ]);
-            const reserve0 = reserves.reserve0 ?? reserves[0];
-            const reserve1 = reserves.reserve1 ?? reserves[1];
-            console.info('[ISwap swap diagnostics] Pair state', {
-              pair: pairAddress,
-              token0: token0Address,
-              token1: token1Address,
-              reserve0Raw: reserve0.toString(),
-              reserve1Raw: reserve1.toString(),
-              token0BalanceRaw: token0Balance.toString(),
-              token1BalanceRaw: token1Balance.toString(),
-              token0BalanceCoversReserve: token0Balance.gte(reserve0),
-              token1BalanceCoversReserve: token1Balance.gte(reserve1),
-            });
-          } catch (pairStateError) {
-            console.error(
-              '[ISwap swap diagnostics] Pair state failed',
-              {
+          for (const pair of trade.route.pairs) {
+            const pairAddress = pair.liquidityToken.address;
+            try {
+              const pairContract = getContract(pairAddress, ISWAP_PAIR_ABI, library, account);
+              const [reserves, token0Address, token1Address] = await Promise.all([
+                pairContract.getReserves(),
+                pairContract.token0(),
+                pairContract.token1(),
+              ]);
+              const token0Contract = getContract(token0Address, ERC20_ABI, library, account);
+              const token1Contract = getContract(token1Address, ERC20_ABI, library, account);
+              const [token0Balance, token1Balance] = await Promise.all([
+                token0Contract.balanceOf(pairAddress),
+                token1Contract.balanceOf(pairAddress),
+              ]);
+              const reserve0 = reserves.reserve0 ?? reserves[0];
+              const reserve1 = reserves.reserve1 ?? reserves[1];
+              console.info('[ISwap swap diagnostics] Pair state', {
+                pair: pairAddress,
+                token0: token0Address,
+                token1: token1Address,
+                reserve0Raw: reserve0.toString(),
+                reserve1Raw: reserve1.toString(),
+                token0BalanceRaw: token0Balance.toString(),
+                token1BalanceRaw: token1Balance.toString(),
+                token0BalanceCoversReserve: token0Balance.gte(reserve0),
+                token1BalanceCoversReserve: token1Balance.gte(reserve1),
+              });
+            } catch (pairStateError) {
+              console.error('[ISwap swap diagnostics] Pair state failed', {
                 pair: pairAddress,
                 error: errorDetails(pairStateError),
-              },
-            );
+              });
+            }
           }
-        }
 
-        if (
-          trade.inputAmount.currency instanceof Token &&
-          trade.outputAmount.currency instanceof Token &&
-          trade.route.pairs.length === 1
-        ) {
-          const pairAddress = trade.route.pairs[0].liquidityToken.address;
-          const inputToken = getContract(
-            trade.inputAmount.currency.address,
-            ERC20_ABI,
-            library,
-            account,
-          );
-          const outputToken = getContract(
-            trade.outputAmount.currency.address,
-            ERC20_ABI,
-            library,
-            account,
-          );
+          if (
+            trade.inputAmount.currency instanceof Token &&
+            trade.outputAmount.currency instanceof Token &&
+            trade.route.pairs.length === 1
+          ) {
+            const pairAddress = trade.route.pairs[0].liquidityToken.address;
+            const inputToken = getContract(trade.inputAmount.currency.address, ERC20_ABI, library, account);
+            const outputToken = getContract(trade.outputAmount.currency.address, ERC20_ABI, library, account);
 
-          try {
-            const transferFromData = inputToken.interface.encodeFunctionData(
-              'transferFrom',
-              [account, pairAddress, trade.inputAmount.raw.toString()],
-            );
-            const transferFromResult = await library.call({
-              to: inputToken.address,
-              from: routerContract.address,
-              data: transferFromData,
-            });
-            console.info(
-              '[ISwap swap diagnostics] Isolated input transferFrom succeeded',
-              {
+            try {
+              const transferFromData = inputToken.interface.encodeFunctionData('transferFrom', [
+                account,
+                pairAddress,
+                trade.inputAmount.raw.toString(),
+              ]);
+              const transferFromResult = await library.call({
+                to: inputToken.address,
+                from: routerContract.address,
+                data: transferFromData,
+              });
+              console.info('[ISwap swap diagnostics] Isolated input transferFrom succeeded', {
                 token: inputToken.address,
                 from: account,
                 spender: routerContract.address,
                 to: pairAddress,
                 amountRaw: trade.inputAmount.raw.toString(),
-                result: diagnosticValue(
-                  inputToken.interface.decodeFunctionResult(
-                    'transferFrom',
-                    transferFromResult,
-                  ),
-                ),
-              },
-            );
-          } catch (inputTransferError) {
-            console.error(
-              '[ISwap swap diagnostics] Isolated input transferFrom failed',
-              {
+                result: diagnosticValue(inputToken.interface.decodeFunctionResult('transferFrom', transferFromResult)),
+              });
+            } catch (inputTransferError) {
+              console.error('[ISwap swap diagnostics] Isolated input transferFrom failed', {
                 token: inputToken.address,
                 from: account,
                 spender: routerContract.address,
                 to: pairAddress,
                 amountRaw: trade.inputAmount.raw.toString(),
                 error: errorDetails(inputTransferError),
-              },
-            );
-          }
+              });
+            }
 
-          try {
-            const outputTransferData = outputToken.interface.encodeFunctionData(
-              'transfer',
-              [account, trade.outputAmount.raw.toString()],
-            );
-            const outputTransferResult = await library.call({
-              to: outputToken.address,
-              from: pairAddress,
-              data: outputTransferData,
-            });
-            console.info(
-              '[ISwap swap diagnostics] Isolated output transfer succeeded',
-              {
+            try {
+              const outputTransferData = outputToken.interface.encodeFunctionData('transfer', [
+                account,
+                trade.outputAmount.raw.toString(),
+              ]);
+              const outputTransferResult = await library.call({
+                to: outputToken.address,
+                from: pairAddress,
+                data: outputTransferData,
+              });
+              console.info('[ISwap swap diagnostics] Isolated output transfer succeeded', {
                 token: outputToken.address,
                 from: pairAddress,
                 to: account,
                 amountRaw: trade.outputAmount.raw.toString(),
-                result: diagnosticValue(
-                  outputToken.interface.decodeFunctionResult(
-                    'transfer',
-                    outputTransferResult,
-                  ),
-                ),
-              },
-            );
-          } catch (outputTransferError) {
-            console.error(
-              '[ISwap swap diagnostics] Isolated output transfer failed',
-              {
+                result: diagnosticValue(outputToken.interface.decodeFunctionResult('transfer', outputTransferResult)),
+              });
+            } catch (outputTransferError) {
+              console.error('[ISwap swap diagnostics] Isolated output transfer failed', {
                 token: outputToken.address,
                 from: pairAddress,
                 to: account,
                 amountRaw: trade.outputAmount.raw.toString(),
                 error: errorDetails(outputTransferError),
-              },
-            );
+              });
+            }
           }
-        }
-
-        try {
-          const routerQuote = await routerContract.callStatic.getAmountsOut(
-            trade.inputAmount.raw.toString(),
-            route,
-            { from: account },
-          );
-          console.info(
-            '[ISwap swap diagnostics] Router quote',
-            diagnosticValue(routerQuote),
-          );
-        } catch (quoteError) {
-          console.error(
-            '[ISwap swap diagnostics] Router quote failed',
-            errorDetails(quoteError),
-          );
-        }
-
-        // Never open TronLink before the exact contract call has succeeded as a
-        // read-only simulation. This prevents known reverts from burning TRX.
-        for (const call of swapCalls) {
-          const {
-            contract,
-            parameters: { methodName, args, value },
-          } = call;
 
           try {
-            await contract.callStatic[methodName](
-              ...args,
-              callOptions(value, account),
-            );
-            selectedCall = call;
-            simulationResults.push({ methodName, success: true });
-            console.info('[ISwap swap diagnostics] Simulation succeeded', {
-              methodName,
+            const routerQuote = await routerContract.callStatic.getAmountsOut(trade.inputAmount.raw.toString(), route, {
+              from: account,
             });
-            break;
-          } catch (error) {
-            simulationError = error;
-            const result = {
-              methodName,
-              success: false,
-              error: errorDetails(error),
-            };
-            simulationResults.push(result);
-            console.error('[ISwap swap diagnostics] Simulation failed', result);
+            console.info('[ISwap swap diagnostics] Router quote', diagnosticValue(routerQuote));
+          } catch (quoteError) {
+            console.error('[ISwap swap diagnostics] Router quote failed', errorDetails(quoteError));
           }
-        }
 
-        if (!selectedCall) {
-          console.error('[ISwap swap diagnostics] All simulations failed', {
-            diagnostics,
-            simulationResults,
-          });
-          const methods = simulationResults
-            .map((result) => `${result.methodName}: ${(result.error as any)?.reason || (result.error as any)?.nestedReason || (result.error as any)?.message || (result.error as any)?.nestedMessage || 'unknown error'}`)
-            .join(' | ');
-          throw new Error(`${swapErrorMessage(simulationError)} [${methods}]`);
-        }
+          // Never open TronLink before the exact contract call has succeeded as a
+          // read-only simulation. This prevents known reverts from burning TRX.
+          for (const call of swapCalls) {
+            const {
+              contract,
+              parameters: { methodName, args, value },
+            } = call;
+
+            try {
+              await contract.callStatic[methodName](...args, callOptions(value, account));
+              selectedCall = call;
+              simulationResults.push({ methodName, success: true });
+              console.info('[ISwap swap diagnostics] Simulation succeeded', {
+                methodName,
+              });
+              break;
+            } catch (error) {
+              simulationError = error;
+              const result = {
+                methodName,
+                success: false,
+                error: errorDetails(error),
+              };
+              simulationResults.push(result);
+              console.error('[ISwap swap diagnostics] Simulation failed', result);
+            }
+          }
+
+          if (!selectedCall) {
+            console.error('[ISwap swap diagnostics] All simulations failed', {
+              diagnostics,
+              simulationResults,
+            });
+            const methods = simulationResults
+              .map(
+                (result) =>
+                  `${result.methodName}: ${
+                    (result.error as any)?.reason ||
+                    (result.error as any)?.nestedReason ||
+                    (result.error as any)?.message ||
+                    (result.error as any)?.nestedMessage ||
+                    'unknown error'
+                  }`,
+              )
+              .join(' | ');
+            throw new Error(`${swapErrorMessage(simulationError)} [${methods}]`);
+          }
         }
 
         const {

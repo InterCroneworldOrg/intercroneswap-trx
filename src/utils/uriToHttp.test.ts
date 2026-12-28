@@ -17,7 +17,7 @@ describe('uriToHttp', () => {
     ]);
   });
   it('returns ipns gateways for ipns:// urls', () => {
-    expect(uriToHttp('ipns://tron.ISwap.io')).toEqual([
+    expect(uriToHttp('ipns://tron.intercroneswap.com')).toEqual([
       'https://cloudflare-ipfs.com/ipns/tron.intercroneswap.com/',
       'https://ipfs.io/ipns/tron.intercroneswap.com/',
     ]);

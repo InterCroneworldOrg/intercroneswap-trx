@@ -341,7 +341,9 @@ function holderLabel(holder: V1LpHolder): string {
 }
 
 function FarmStakers({ farmAddress }: { farmAddress: string }) {
-  const [stakers, setStakers] = useState<Array<{ wallet_address: string; staked_raw?: string; earned_raw?: string }>>([]);
+  const [stakers, setStakers] = useState<Array<{ wallet_address: string; staked_raw?: string; earned_raw?: string }>>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
 
@@ -369,15 +371,21 @@ function FarmStakers({ farmAddress }: { farmAddress: string }) {
     <StakerList>
       {loading && <TYPE.small>Loading verified stakers…</TYPE.small>}
       {error && <TYPE.small color="error">{error}</TYPE.small>}
-      {!loading && !error && stakers.map((staker) => (
-        <HolderRow key={staker.wallet_address}>
-          <AddressLink href={`https://tronscan.org/address/${staker.wallet_address}`} target="_blank" rel="noopener noreferrer">
-            {staker.wallet_address}
-          </AddressLink>
-          <span>Staked LP: {formatToken(String(Number(staker.staked_raw || '0') / 1e18))}</span>
-          <span>Reward raw: {staker.earned_raw || '0'}</span>
-        </HolderRow>
-      ))}
+      {!loading &&
+        !error &&
+        stakers.map((staker) => (
+          <HolderRow key={staker.wallet_address}>
+            <AddressLink
+              href={`https://tronscan.org/address/${staker.wallet_address}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {staker.wallet_address}
+            </AddressLink>
+            <span>Staked LP: {formatToken(String(Number(staker.staked_raw || '0') / 1e18))}</span>
+            <span>Reward raw: {staker.earned_raw || '0'}</span>
+          </HolderRow>
+        ))}
       {!loading && !error && !stakers.length && <TYPE.small>No current stake or reward balance found.</TYPE.small>}
     </StakerList>
   );
@@ -402,30 +410,41 @@ function MarketHolders({ pairAddress }: { pairAddress: string }) {
           {error} <button onClick={refresh}>Retry</button>
         </TYPE.small>
       )}
-      {!loading && !error && holders.map((holder) => (
-        <HolderRow key={holder.holder_address}>
-          <span>
-            <AddressLink
-              href={`https://tronscan.org/${holder.holder_type === 'smart_contract' ? 'contract' : 'address'}/${holder.holder_address}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {holder.holder_address}
-            </AddressLink>
-          </span>
-          <span>
-            {holderLabel(holder)}{holder.staker_count !== undefined ? ` · ${holder.staker_count} stakers` : ''}
-            {holder.contract_role === 'staking' && (
-              <button onClick={() => setOpenFarm((value) => value === holder.holder_address ? undefined : holder.holder_address)}>
-                {openFarm === holder.holder_address ? 'Hide' : 'Show'}
-              </button>
-            )}
-          </span>
-          <span>{(holder.percentage || 0).toFixed(4)}%</span>
-          {openFarm === holder.holder_address && <FarmStakers farmAddress={holder.holder_address} />}
-        </HolderRow>
-      ))}
-      {!loading && !error && !holders.length && <TYPE.small>Holder indexing has not completed for this market yet.</TYPE.small>}
+      {!loading &&
+        !error &&
+        holders.map((holder) => (
+          <HolderRow key={holder.holder_address}>
+            <span>
+              <AddressLink
+                href={`https://tronscan.org/${holder.holder_type === 'smart_contract' ? 'contract' : 'address'}/${
+                  holder.holder_address
+                }`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {holder.holder_address}
+              </AddressLink>
+            </span>
+            <span>
+              {holderLabel(holder)}
+              {holder.staker_count !== undefined ? ` · ${holder.staker_count} stakers` : ''}
+              {holder.contract_role === 'staking' && (
+                <button
+                  onClick={() =>
+                    setOpenFarm((value) => (value === holder.holder_address ? undefined : holder.holder_address))
+                  }
+                >
+                  {openFarm === holder.holder_address ? 'Hide' : 'Show'}
+                </button>
+              )}
+            </span>
+            <span>{(holder.percentage || 0).toFixed(4)}%</span>
+            {openFarm === holder.holder_address && <FarmStakers farmAddress={holder.holder_address} />}
+          </HolderRow>
+        ))}
+      {!loading && !error && !holders.length && (
+        <TYPE.small>Holder indexing has not completed for this market yet.</TYPE.small>
+      )}
     </HolderPanel>
   );
 }
@@ -505,35 +524,43 @@ export default function Markets() {
                     <tbody>
                       {visibleMarkets.map((market) => (
                         <Fragment key={market.pair_address}>
-                        <tr key={market.pair_address}>
-                          <td>
-                            <MarketIdentity market={market} />
-                          </td>
-                          <td>
-                            {formatToken(market.reserve0, market.token0_symbol)} {market.token0_symbol}
-                          </td>
-                          <td>
-                            {formatToken(market.reserve1, market.token1_symbol)} {market.token1_symbol}
-                          </td>
-                          <td>{formatUsd(market.token0_price_usd)}</td>
-                          <td>{formatUsd(market.token1_price_usd)}</td>
-                          <td>
-                            {formatUsd(market.tvl_usd)}
-                            {market.tvl_usd && <Estimate> est.</Estimate>}
-                          </td>
-                          {swapVersion === 'v1' && (
+                          <tr key={market.pair_address}>
                             <td>
-                              <CompactButton onClick={() => setOpenHolders((value) => value === market.pair_address ? undefined : market.pair_address)}>
-                                {openHolders === market.pair_address ? 'Close' : 'Analyze'}
-                              </CompactButton>
+                              <MarketIdentity market={market} />
                             </td>
-                          )}
-                        </tr>
-                        {swapVersion === 'v1' && openHolders === market.pair_address && (
-                          <tr key={`${market.pair_address}-holders`}>
-                            <td colSpan={7}><MarketHolders pairAddress={market.pair_address} /></td>
+                            <td>
+                              {formatToken(market.reserve0, market.token0_symbol)} {market.token0_symbol}
+                            </td>
+                            <td>
+                              {formatToken(market.reserve1, market.token1_symbol)} {market.token1_symbol}
+                            </td>
+                            <td>{formatUsd(market.token0_price_usd)}</td>
+                            <td>{formatUsd(market.token1_price_usd)}</td>
+                            <td>
+                              {formatUsd(market.tvl_usd)}
+                              {market.tvl_usd && <Estimate> est.</Estimate>}
+                            </td>
+                            {swapVersion === 'v1' && (
+                              <td>
+                                <CompactButton
+                                  onClick={() =>
+                                    setOpenHolders((value) =>
+                                      value === market.pair_address ? undefined : market.pair_address,
+                                    )
+                                  }
+                                >
+                                  {openHolders === market.pair_address ? 'Close' : 'Analyze'}
+                                </CompactButton>
+                              </td>
+                            )}
                           </tr>
-                        )}
+                          {swapVersion === 'v1' && openHolders === market.pair_address && (
+                            <tr key={`${market.pair_address}-holders`}>
+                              <td colSpan={7}>
+                                <MarketHolders pairAddress={market.pair_address} />
+                              </td>
+                            </tr>
+                          )}
                         </Fragment>
                       ))}
                       {!visibleMarkets.length && (
@@ -579,7 +606,11 @@ export default function Markets() {
                   </MobileValueRow>
                   {swapVersion === 'v1' && (
                     <>
-                      <CompactButton onClick={() => setOpenHolders((value) => value === market.pair_address ? undefined : market.pair_address)}>
+                      <CompactButton
+                        onClick={() =>
+                          setOpenHolders((value) => (value === market.pair_address ? undefined : market.pair_address))
+                        }
+                      >
                         {openHolders === market.pair_address ? 'Close LP holders' : 'Analyze LP holders'}
                       </CompactButton>
                       {openHolders === market.pair_address && <MarketHolders pairAddress={market.pair_address} />}

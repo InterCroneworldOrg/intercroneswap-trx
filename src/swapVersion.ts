@@ -26,7 +26,7 @@ export function getUnversionedPath(pathname: string): string {
   return path && path !== '/' ? (path.startsWith('/') ? path : `/${path}`) : '/swap';
 }
 
-export function versionedPath(pathname: string, version: SwapVersion = getActiveSwapVersion()): string {
+export function versionedPath(pathname: string): string {
   return `/v2${getUnversionedPath(pathname)}`;
 }
 

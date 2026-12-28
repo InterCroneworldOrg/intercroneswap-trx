@@ -29,6 +29,7 @@ function TradeSummary({ trade, allowedSlippage }: { trade: Trade; allowedSlippag
   const { priceImpactWithoutFee, realizedLPFee } = computeTradePriceBreakdown(trade);
   const isExactIn = trade.tradeType === TradeType.EXACT_INPUT;
   const slippageAdjustedAmounts = computeSlippageAdjustedAmounts(trade, allowedSlippage);
+  const adjustedAmount = slippageAdjustedAmounts[isExactIn ? Field.OUTPUT : Field.INPUT];
   const [userSlippageTolerance] = useUserSlippageTolerance();
 
   return (
@@ -43,11 +44,7 @@ function TradeSummary({ trade, allowedSlippage }: { trade: Trade; allowedSlippag
           </RowFixed>
           <RowFixed>
             <TYPE.black color={theme.primary3} fontSize={16}>
-              {isExactIn
-                ? `${slippageAdjustedAmounts[Field.OUTPUT]?.toSignificant(4)} ${trade.outputAmount.currency.symbol}` ??
-                  '-'
-                : `${slippageAdjustedAmounts[Field.INPUT]?.toSignificant(4)} ${trade.inputAmount.currency.symbol}` ??
-                  '-'}
+              {adjustedAmount ? `${adjustedAmount.toSignificant(4)} ${adjustedAmount.currency.symbol}` : '-'}
             </TYPE.black>
           </RowFixed>
         </RowBetween>

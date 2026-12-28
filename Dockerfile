@@ -1,13 +1,12 @@
 # syntax=docker/dockerfile:1
-FROM node:18-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 COPY scripts ./scripts
-RUN npm ci --legacy-peer-deps \
-    && npm install --no-save --legacy-peer-deps eslint-config-react-app@7.0.1
+RUN CYPRESS_INSTALL_BINARY=0 npm ci
 COPY public ./public
 COPY src ./src
-COPY tsconfig.json ./
+COPY tsconfig.json tsconfig.path.json ./
 ARG REACT_APP_CHAIN_ID=11111
 ARG REACT_APP_NETWORK_URL=https://api.trongrid.io
 ARG REACT_APP_TRON_NETWORK=mainnet

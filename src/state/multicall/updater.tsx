@@ -229,14 +229,7 @@ export default function Updater(): null {
     };
 
     fetchSequentially();
-  }, [
-    chainId,
-    multicallContract,
-    dispatch,
-    serializedOutdatedCallKeys,
-    latestBlockNumber,
-    queueRevision,
-  ]);
+  }, [chainId, multicallContract, dispatch, serializedOutdatedCallKeys, latestBlockNumber, queueRevision]);
 
   useEffect(
     () => () => {

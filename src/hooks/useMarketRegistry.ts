@@ -70,9 +70,10 @@ export function useWalletLiquidityRegistry(walletAddress?: string | null): {
     setLoading(true);
     setError(undefined);
 
-    const endpoint = version === 'v1'
-      ? `${API_BASE_URL}/api/v1/wallets/${encodeURIComponent(walletAddress)}/liquidity`
-      : `${API_BASE_URL}/api/wallets/${encodeURIComponent(walletAddress)}/liquidity`;
+    const endpoint =
+      version === 'v1'
+        ? `${API_BASE_URL}/api/v1/wallets/${encodeURIComponent(walletAddress)}/liquidity`
+        : `${API_BASE_URL}/api/wallets/${encodeURIComponent(walletAddress)}/liquidity`;
 
     fetch(endpoint, {
       signal: controller.signal,
