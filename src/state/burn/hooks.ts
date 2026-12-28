@@ -37,12 +37,10 @@ export function useDerivedBurnInfo(
   const [pairState, pair] = usePair(currencyA, currencyB, false);
 
   // The remove page deliberately waits for a fresh wallet balance.
-  const [relevantTokenBalances, balanceLoading] = useTokenBalancesWithLoadingIndicator(
-    account ?? undefined,
-    [pair?.liquidityToken],
-  );
-  const userLiquidity: undefined | TokenAmount =
-    relevantTokenBalances?.[pair?.liquidityToken?.address ?? ''];
+  const [relevantTokenBalances, balanceLoading] = useTokenBalancesWithLoadingIndicator(account ?? undefined, [
+    pair?.liquidityToken,
+  ]);
+  const userLiquidity: undefined | TokenAmount = relevantTokenBalances?.[pair?.liquidityToken?.address ?? ''];
 
   const [tokenA, tokenB] = [wrappedCurrency(currencyA, chainId), wrappedCurrency(currencyB, chainId)];
   const tokens = {
@@ -132,9 +130,7 @@ export function useDerivedBurnInfo(
   }
 
   const loading =
-    pairState === PairState.LOADING ||
-    balanceLoading ||
-    Boolean(account && pair?.liquidityToken && !totalSupply);
+    pairState === PairState.LOADING || balanceLoading || Boolean(account && pair?.liquidityToken && !totalSupply);
 
   return { pair, parsedAmounts, error, loading };
 }

@@ -203,7 +203,7 @@ function parseCurrencyFromURLParameter(urlParam: any): string {
     if (urlParam.toUpperCase() === 'TRX') return 'TRX';
     if (valid === false) return 'TRX';
   }
-  return 'TRX' ?? '';
+  return 'TRX';
 }
 
 function parseTokenAmountURLParameter(urlParam: any): string {

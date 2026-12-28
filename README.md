@@ -30,7 +30,19 @@ repository.
 ### Install Dependencies
 
 ```bash
-npm install
+nvm use
+npm ci
+```
+
+Use Node.js 22 and the committed npm lockfile. The project keeps npm's
+legacy peer resolution because react-scripts 5 declares TypeScript 3/4 peers.
+Run these checks with TypeScript 5 before merging into `dev3`:
+
+```bash
+npm run typecheck
+npm run lint
+CI=true npm test -- --watchAll=false --runInBand
+npm run build
 ```
 
 ### Run
@@ -76,7 +88,7 @@ The interface will not work on other networks.
 
 ## Contributions
 
-**Please open all pull requests against the `master` branch.**
+**Please open all pull requests against the `dev3` branch.**
 CI checks will run against all PRs.
 
 ## Accessing ISwap Interface

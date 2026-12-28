@@ -8,7 +8,7 @@ describe('multicall updater', () => {
           {
             [1]: {
               ['abc']: {
-                4: 2, // 2 listeners care about 4 block old data
+                8: 2, // 2 listeners care about 8 block old data
                 1: 0, // 0 listeners care about 1 block old data
               },
             },
@@ -16,7 +16,7 @@ describe('multicall updater', () => {
           1,
         ),
       ).toEqual({
-        abc: 4,
+        abc: 8,
       });
     });
     it('applies min', () => {
@@ -25,8 +25,8 @@ describe('multicall updater', () => {
           {
             [1]: {
               ['abc']: {
-                4: 2, // 2 listeners care about 4 block old data
-                3: 1, // 1 listener cares about 3 block old data
+                8: 2, // 2 listeners care about 8 block old data
+                6: 1, // 1 listener cares about 6 block old data
                 1: 0, // 0 listeners care about 1 block old data
               },
             },
@@ -34,7 +34,7 @@ describe('multicall updater', () => {
           1,
         ),
       ).toEqual({
-        abc: 3,
+        abc: 6,
       });
     });
     it('works for infinity', () => {
@@ -43,7 +43,7 @@ describe('multicall updater', () => {
           {
             [1]: {
               ['abc']: {
-                4: 2, // 2 listeners care about 4 block old data
+                8: 2, // 2 listeners care about 8 block old data
                 1: 0, // 0 listeners care about 1 block old data
               },
               ['def']: {
@@ -54,17 +54,17 @@ describe('multicall updater', () => {
           1,
         ),
       ).toEqual({
-        abc: 4,
+        abc: 8,
         def: Infinity,
       });
     });
-    it('multiple keys', () => {
+    it('enforces the five-block minimum independently for each key', () => {
       expect(
         activeListeningKeys(
           {
             [1]: {
               ['abc']: {
-                4: 2, // 2 listeners care about 4 block old data
+                8: 2, // 2 listeners care about 8 block old data
                 1: 0, // 0 listeners care about 1 block old data
               },
               ['def']: {
@@ -76,8 +76,8 @@ describe('multicall updater', () => {
           1,
         ),
       ).toEqual({
-        abc: 4,
-        def: 2,
+        abc: 8,
+        def: 5,
       });
     });
     it('ignores negative numbers', () => {
@@ -86,7 +86,7 @@ describe('multicall updater', () => {
           {
             [1]: {
               ['abc']: {
-                4: 2,
+                8: 2,
                 1: -1,
                 [-3]: 4,
               },
@@ -95,7 +95,7 @@ describe('multicall updater', () => {
           1,
         ),
       ).toEqual({
-        abc: 4,
+        abc: 8,
       });
     });
     it('applies min to infinity', () => {
@@ -105,7 +105,7 @@ describe('multicall updater', () => {
             [1]: {
               ['abc']: {
                 Infinity: 2, // 2 listeners care about any data
-                4: 2, // 2 listeners care about 4 block old data
+                8: 2, // 2 listeners care about 8 block old data
                 1: 0, // 0 listeners care about 1 block old data
               },
             },
@@ -113,7 +113,7 @@ describe('multicall updater', () => {
           1,
         ),
       ).toEqual({
-        abc: 4,
+        abc: 8,
       });
     });
   });

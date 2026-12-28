@@ -2,14 +2,7 @@ import { BigNumber } from '@ethersproject/bignumber';
 import { AddressZero } from '@ethersproject/constants';
 import { TokenAmount, Token, ChainId, Percent, JSBI } from '@intercroneswap/v2-sdk';
 
-import {
-  getEtherscanLink,
-  calculateSlippageAmount,
-  isAddress,
-  shortenAddress,
-  calculateGasMargin,
-  basisPointsToPercent,
-} from '.';
+import { calculateSlippageAmount, isAddress, calculateGasMargin, basisPointsToPercent } from '.';
 
 // TODO: Perhaps not needed anymore
 describe('utils', () => {

@@ -26,12 +26,11 @@ import Markets from './Markets';
 import { RedirectPathToSwapOnly, RedirectToSwap } from './Swap/redirects';
 
 import { isMobile } from '../theme';
-import { getActiveSwapVersion, getSwapVersionFromPath, versionedPath } from '../swapVersion';
+import { versionedPath } from '../swapVersion';
 
 function LegacyRouteRedirect() {
   const location = useLocation();
-  const version = getSwapVersionFromPath(location.pathname) || getActiveSwapVersion();
-  return <Redirect to={{ ...location, pathname: versionedPath(location.pathname, version) }} />;
+  return <Redirect to={{ ...location, pathname: versionedPath(location.pathname) }} />;
 }
 
 const AppWrapper = styled.div`

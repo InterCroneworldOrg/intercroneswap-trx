@@ -126,7 +126,6 @@ export function usePair(tokenA?: Currency, tokenB?: Currency, useCache = true): 
   return usePairs([[tokenA, tokenB]], useCache)[0];
 }
 
-
 export function usePairsByAddresses(
   positions: { pairAddress: string; tokens: [Token, Token] }[],
 ): [PairState, Pair | null][] {

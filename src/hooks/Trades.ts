@@ -110,8 +110,7 @@ export function useTradeExactOut(currencyIn?: Currency, currencyAmountOut?: Curr
         Trade.bestTradeExactOut(allowedPairs, currencyIn, currencyAmountOut, {
           maxHops: getActiveSwapVersion() === 'v1' ? 1 : 3,
           maxNumResults: 1,
-        })[0] ??
-        null
+        })[0] ?? null
       );
     }
     return null;

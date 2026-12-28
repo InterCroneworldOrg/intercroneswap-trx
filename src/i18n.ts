@@ -1,21 +1,15 @@
 import i18next from 'i18next';
+import HttpBackend from 'i18next-http-backend';
 import { initReactI18next } from 'react-i18next';
-import XHR from 'i18next-xhr-backend';
-// import LanguageDetector from 'i18next-browser-languagedetector';
 
-i18next
-  .use(XHR)
-  // .use(LanguageDetector)
+export const i18nReady = i18next
+  .use(HttpBackend)
   .use(initReactI18next)
   .init({
-    backend: {
-      loadPath: `./locales/en.json`,
-    },
-    react: {
-      useSuspense: true,
-    },
+    lng: 'en',
     fallbackLng: 'en',
-    preload: ['en'],
+    backend: { loadPath: './locales/{{lng}}.json' },
+    react: { useSuspense: true },
     keySeparator: false,
     interpolation: { escapeValue: false },
   });
