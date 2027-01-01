@@ -27,7 +27,7 @@ ENV REACT_APP_CHAIN_ID=$REACT_APP_CHAIN_ID \
 RUN --mount=type=secret,id=trongrid_api_key \
     REACT_APP_TRONGRID_API_KEY="$(cat /run/secrets/trongrid_api_key 2>/dev/null || true)" npm run build
 
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.31-alpine AS runtime
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/build /usr/share/nginx/html
 EXPOSE 3010
